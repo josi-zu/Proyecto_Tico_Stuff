@@ -8,21 +8,56 @@ function limpiarDatos(valor) {
         /password|contrase[nñ]a|token|secreto/i.test(campo) ? undefined : contenido);
 }
 
-async function registrarAuditoria(req, accion, coleccion, documentoId, anteriores, nuevos) {
+
+/*
+ * Función: registrarAuditoria
+ * Objetivo:
+ * Guardar los cambios administrativos en la bitácora.
+ */
+async function registrarAuditoria(
+    req,
+    accion,
+    coleccion,
+    documentoId,
+    anteriores,
+    nuevos,
+    sesionMongo = null
+) {
     try {
-        await Bitacora.create({
+        const registro = {
             usuario_id: req.usuario._id,
-            accion, coleccion, documento_id: documentoId,
+            accion,
+            coleccion,
+            documento_id: documentoId,
             descripcion: `${accion} documento en ${coleccion}`,
             datos_anteriores: limpiarDatos(anteriores),
             datos_nuevos: limpiarDatos(nuevos),
-            // trust proxy permanece desactivado: no se confía en X-Forwarded-For.
             direccion_ip: req.ip,
             fecha: new Date()
-        });
+        };
+        const opciones = sesionMongo
+            ? { session: sesionMongo }
+            : {};
+
+        await Bitacora.create([registro], opciones);
+
     } catch (causa) {
-        console.error('No se pudo guardar la auditoría:', causa.message);
-        const error = new Error('La operación se aplicó, pero no se pudo guardar la auditoría. Revisa la base antes de repetirla.');
+        console.error(
+            'No se pudo guardar la auditoría:',
+            causa.message
+        );
+        if (sesionMongo) {
+            const error = new Error(
+                'No se pudo registrar la auditoría'
+            );
+            error.status = 503;
+            throw error;
+        }
+
+        const error = new Error(
+            'La operación se aplicó, pero no se pudo guardar la auditoría. Revisa la base antes de repetirla.'
+        );
+
         error.status = 503;
         error.operacion_aplicada = true;
         throw error;

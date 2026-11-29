@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const BitacoraAuditoriaSchema = new mongoose.Schema({
     usuario_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', required: true },
-    accion: { type: String, enum: ['crear', 'actualizar', 'eliminar'], required: true },
+    accion: {type: String,enum: ['crear','actualizar','eliminar','ajustar_stock' ], required: true},    
     coleccion: { type: String, required: true },
     documento_id: { type: mongoose.Schema.Types.ObjectId, required: true },
     descripcion: { type: String, required: true },

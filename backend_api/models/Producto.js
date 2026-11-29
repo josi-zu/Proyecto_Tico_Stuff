@@ -11,7 +11,7 @@ const ProductoSchema = new mongoose.Schema(
         condicion: { type: String, trim: true, default: 'nuevo' },
         imagenes: [{ type: String, trim: true }],
         fecha_registro: { type: Date, default: Date.now },
-        estado_publicacion: { type: String, default: 'visible' }
+        estado_publicacion: { type: String, default: 'visible', required: true }
     },
     {
         collection: 'productos',
