@@ -15,12 +15,15 @@ document.addEventListener("DOMContentLoaded", async function () {
     try {
         const { API } = await import('./confi.js');
         const respuesta = await fetch(API.Sesion + '/actual', { credentials: 'include' });
-        if (respuesta.ok) usuario = await respuesta.json();
+        if (respuesta.ok) {usuario = await respuesta.json();const { iniciarInactividad } = await import('./inactividad.js');iniciarInactividad(API.Sesion);}
     } catch (error) { console.log('No se pudo consultar la sesión'); }
     if (usuario?.rol === 'Administrador') {
         document.body.classList.add('ts-administrador');
         paginas.push({ archivo: 'seguridad.html', texto: 'Seguridad' });
     }
+    if (usuario?.rol === 'Cliente' && usuario.permisos?.includes('gestionar_perfil')) {
+    paginas.push({archivo: 'perfil.html',texto: 'Mi perfil'});
+}
     if (!usuario) paginas.push({ archivo: 'sesion.html', texto: 'Iniciar sesión' });
 
     const actual = location.pathname.split("/").pop() || "index.html";
