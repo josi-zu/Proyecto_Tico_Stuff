@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     try {
         const { API } = await import('./confi.js');
         const respuesta = await fetch(API.Sesion + '/actual', { credentials: 'include' });
-        if (respuesta.ok) usuario = await respuesta.json();
+        if (respuesta.ok) {usuario = await respuesta.json();const { iniciarInactividad } = await import('./inactividad.js');iniciarInactividad(API.Sesion);}
     } catch (error) { console.log('No se pudo consultar la sesión'); }
     if (usuario?.rol === 'Administrador') {
         document.body.classList.add('ts-administrador');
