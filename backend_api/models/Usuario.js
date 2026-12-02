@@ -11,6 +11,7 @@ const UsuarioSchema = new mongoose.Schema({
     fecha_registro: { type: Date, default: Date.now },
     estado: { type: String, enum: ['activo', 'inactivo'], default: 'activo' },
     preferencias: mongoose.Schema.Types.Mixed
+    
 }, { collection: 'usuarios' });
 
 module.exports = mongoose.model('Usuario', UsuarioSchema);
