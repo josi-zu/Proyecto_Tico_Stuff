@@ -10,8 +10,9 @@ const UsuarioSchema = new mongoose.Schema({
     rol_id: { type: mongoose.Schema.Types.ObjectId, ref: 'RolPermiso', required: true },
     fecha_registro: { type: Date, default: Date.now },
     estado: { type: String, enum: ['activo', 'inactivo'], default: 'activo' },
-    preferencias: mongoose.Schema.Types.Mixed
-    
+    preferencias: mongoose.Schema.Types.Mixed,
+    recuperacion_hash: {type: String,select: false},
+    recuperacion_vence: {type: Date,select: false},
 }, { collection: 'usuarios' });
 
 module.exports = mongoose.model('Usuario', UsuarioSchema);
