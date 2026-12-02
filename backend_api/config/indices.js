@@ -12,7 +12,7 @@ const indices = {
     drops: [[{ estado: 1, fecha_lanzamiento: -1 }]],
     inventario: [[{ sku: 1 }, { unique: true }], [{ producto_id: 1 }]],
     pedidos: [[{ numero_pedido: 1 }, { unique: true }], [{ usuario_id: 1, fecha_pedido: -1 }]],
-    direcciones_envio: [[{ usuario_id: 1, predeterminada: 1 }]],
+    direcciones_envio: [[{ usuario_id: 1, predeterminada: 1 }],[{ usuario_id: 1 },{name: 'una_direccion_predeterminada_activa',unique: true,partialFilterExpression: {predeterminada: true,estado: 'activo'} }]],
     contactos_soporte: [[{ estado: 1, fecha_solicitud: -1 }], [{ usuario_id: 1 }]],
     historial_notificaciones: [[{ usuario_id: 1, fecha_envio: -1 }]],
     metodos_pago: [[{ estado: 1, nombre: 1 }]],

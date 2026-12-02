@@ -21,6 +21,9 @@ document.addEventListener("DOMContentLoaded", async function () {
         document.body.classList.add('ts-administrador');
         paginas.push({ archivo: 'seguridad.html', texto: 'Seguridad' });
     }
+    if (usuario?.rol === 'Cliente' && usuario.permisos?.includes('gestionar_perfil')) {
+    paginas.push({archivo: 'perfil.html',texto: 'Mi perfil'});
+}
     if (!usuario) paginas.push({ archivo: 'sesion.html', texto: 'Iniciar sesión' });
 
     const actual = location.pathname.split("/").pop() || "index.html";

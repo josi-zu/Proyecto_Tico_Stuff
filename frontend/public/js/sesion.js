@@ -13,6 +13,7 @@ $('#formSesion').on('submit', function (evento) {
         error: function (xhr) {
             $('#mensajeSesion').text(xhr.responseJSON?.mensaje || 'No se pudo conectar con el API');
         },
+        
         complete: function () { $('#ingresar').prop('disabled', false); $('#password').val(''); }
     });
 });
