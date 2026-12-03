@@ -1,19 +1,24 @@
+
 const Bitacora = require('../models/BitacoraAuditoria');
 
 function limpiarDatos(valor) {
-    if (valor === null || valor === undefined) return null;
-    // Serializar sin transformar Decimal128 permite conservar los valores originales.
-    const datos = valor.toObject ? valor.toObject({ transform: false }) : valor;
-    return JSON.parse(JSON.stringify(datos), (campo, contenido) =>
-        /password|contrase[nñ]a|token|secreto/i.test(campo) ? undefined : contenido);
+    if (valor === null || valor === undefined) {
+        return null;
+    }
+
+    const datos = valor.toObject
+        ? valor.toObject({ transform: false })
+        : valor;
+
+    return JSON.parse(
+        JSON.stringify(datos),
+        (campo, contenido) =>
+            /password|contrase[nñ]a|token|secreto/i.test(campo)
+                ? undefined
+                : contenido
+    );
 }
 
-
-/*
- * Función: registrarAuditoria
- * Objetivo:
- * Guardar los cambios administrativos en la bitácora.
- */
 async function registrarAuditoria(
     req,
     accion,
@@ -35,17 +40,18 @@ async function registrarAuditoria(
             direccion_ip: req.ip,
             fecha: new Date()
         };
+
         const opciones = sesionMongo
             ? { session: sesionMongo }
             : {};
 
         await Bitacora.create([registro], opciones);
-
     } catch (causa) {
         console.error(
             'No se pudo guardar la auditoría:',
             causa.message
         );
+
         if (sesionMongo) {
             const error = new Error(
                 'No se pudo registrar la auditoría'
