@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es" data-bs-theme="dark">
 
@@ -6,15 +7,22 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+        crossorigin="anonymous"
+    />
+
     <link rel="stylesheet" href="css/bootstrap-paleta-extendida.css" />
     <link rel="stylesheet" href="css/estilos.css" />
+
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 </head>
 
 <body>
     <div class="container">
+
         <header>
             <div id="mimenupersonal"></div>
         </header>
@@ -23,12 +31,67 @@
             <div class="ts-encabezado">
                 <div>
                     <h1>Inventario</h1>
-                    <p class="ts-subtitulo">Existencias por talla y color</p>
+                    <p class="ts-subtitulo">
+                        Administración de existencias por producto, talla y color
+                    </p>
                 </div>
-                <button type="button" class="btn btn-primary btn-lg" data-bs-toggle="modal"
-                    data-bs-target="#modalCrear">
+
+                <button
+                    type="button"
+                    class="btn btn-primary btn-lg"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalCrear"
+                >
                     + Crear Registro
                 </button>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h6 class="text-body-secondary">
+                                Unidades disponibles
+                            </h6>
+                            <h2 id="totalDisponibles" class="mb-0">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h6 class="text-body-secondary">
+                                Unidades reservadas
+                            </h6>
+                            <h2 id="totalReservadas" class="mb-0">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h6 class="text-body-secondary">
+                                Variantes agotadas
+                            </h6>
+                            <h2 id="totalAgotados" class="mb-0">0</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="buscarInventario" class="form-label">
+                    Buscar inventario
+                </label>
+
+                <input
+                    type="search"
+                    class="form-control"
+                    id="buscarInventario"
+                    placeholder="Buscar por SKU, producto, talla o color"
+                />
             </div>
 
             <div class="table-responsive ts-tabla-caja">
@@ -41,10 +104,18 @@
                             <th scope="col">Color</th>
                             <th scope="col">Disponible</th>
                             <th scope="col">Reservada</th>
+                            <th scope="col">Estado</th>
                             <th scope="col">Acciones</th>
                         </tr>
                     </thead>
-                    <tbody id="nombreTabla"></tbody>
+
+                    <tbody id="nombreTabla">
+                        <tr>
+                            <td colspan="8" class="text-center">
+                                Cargando inventario...
+                            </td>
+                        </tr>
+                    </tbody>
                 </table>
             </div>
         </main>
@@ -54,161 +125,406 @@
         </footer>
     </div>
 
-    <!-- Modal Crear -->
-    <div class="modal fade" id="modalCrear" tabindex="-1" aria-hidden="true">
+    <div
+        class="modal fade"
+        id="modalCrear"
+        tabindex="-1"
+        aria-hidden="true"
+    >
         <div class="modal-dialog">
             <div class="modal-content">
+
                 <div class="modal-header">
-                    <h5 class="modal-title">Crear Registro de Inventario</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title">
+                        Crear Registro de Inventario
+                    </h5>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Cerrar"
+                    ></button>
                 </div>
+
                 <div class="modal-body">
                     <form id="formInventarioCrear">
+
                         <div class="mb-3">
-                            <label class="form-label">Producto</label>
-                            <select class="form-select" id="producto_id" required>
-                                <option value="">Selecciona un producto...</option>
+                            <label for="producto_id" class="form-label">
+                                Producto
+                            </label>
+
+                            <select
+                                class="form-select"
+                                id="producto_id"
+                                required
+                            >
+                                <option value="">
+                                    Selecciona un producto...
+                                </option>
                             </select>
                         </div>
+
                         <div class="mb-3">
-                            <label class="form-label">SKU</label>
-                            <input type="text" class="form-control" id="sku" required />
-                            <small class="form-text text-body-secondary">Código único de la variante, por ejemplo
-                                NIKE-TSH-BLK-M.</small>
+                            <label for="sku" class="form-label">
+                                SKU
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="sku"
+                                required
+                            />
+
+                            <small class="form-text text-body-secondary">
+                                Código único de la variante.
+                                Ejemplo: NIKE-TSH-BLK-M.
+                            </small>
                         </div>
+
                         <div class="row">
                             <div class="col-6 mb-3">
-                                <label class="form-label">Talla</label>
-                                <input type="text" class="form-control" id="talla" required />
+                                <label for="talla" class="form-label">
+                                    Talla
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="talla"
+                                    required
+                                />
                             </div>
+
                             <div class="col-6 mb-3">
-                                <label class="form-label">Color</label>
-                                <input type="text" class="form-control" id="color" required />
+                                <label for="color" class="form-label">
+                                    Color
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="color"
+                                    required
+                                />
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-6 mb-3">
-                                <label class="form-label">Cantidad disponible</label>
-                                <input type="number" class="form-control" id="cantidad_disponible" min="0" value="0"
-                                    required />
-                            </div>
-                            <div class="col-6 mb-3">
-                                <label class="form-label">Cantidad reservada</label>
-                                <input type="number" class="form-control" id="cantidad_reservada" min="0" value="0"
-                                    required />
-                            </div>
+
+                        <div class="alert alert-info">
+                            El inventario nuevo comienza con
+                            0 unidades disponibles y 0 reservadas.
+
+                            Después podrás agregar existencias
+                            utilizando la opción Ajustar stock.
                         </div>
+
                         <div class="mb-3">
-                            <button type="reset" class="btn btn-danger">Reset</button>
-                            <button type="submit" class="btn btn-success">Salvar</button>
+                            <button
+                                type="reset"
+                                class="btn btn-secondary"
+                            >
+                                Limpiar
+                            </button>
+
+                            <button
+                                type="submit"
+                                class="btn btn-success"
+                            >
+                                Crear registro
+                            </button>
                         </div>
                     </form>
                 </div>
+
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal"
+                    >
+                        Cerrar
+                    </button>
                 </div>
+
             </div>
         </div>
     </div>
 
-    <!-- Modal Editar -->
-    <div class="modal fade" id="modalEditar" tabindex="-1" aria-hidden="true">
+    <div
+        class="modal fade"
+        id="modalEditar"
+        tabindex="-1"
+        aria-hidden="true"
+    >
         <div class="modal-dialog">
             <div class="modal-content">
+
                 <div class="modal-header">
-                    <h5 class="modal-title">Editar Registro de Inventario</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title">
+                        Editar Registro de Inventario
+                    </h5>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Cerrar"
+                    ></button>
                 </div>
+
                 <div class="modal-body">
                     <form id="formInventarioEditar">
+
                         <div class="mb-3">
-                            <label class="form-label">Id</label>
-                            <input type="text" class="form-control" id="ideditar" readonly />
+                            <label for="ideditar" class="form-label">
+                                Identificador
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="ideditar"
+                                readonly
+                            />
                         </div>
+
                         <div class="mb-3">
-                            <label class="form-label">Producto</label>
-                            <select class="form-select" id="producto_ideditar" required>
-                                <option value="">Selecciona un producto...</option>
+                            <label for="producto_ideditar" class="form-label">
+                                Producto
+                            </label>
+
+                            <select
+                                class="form-select"
+                                id="producto_ideditar"
+                                required
+                            >
+                                <option value="">
+                                    Selecciona un producto...
+                                </option>
                             </select>
                         </div>
+
                         <div class="mb-3">
-                            <label class="form-label">SKU</label>
-                            <input type="text" class="form-control" id="skueditar" required />
+                            <label for="skueditar" class="form-label">
+                                SKU
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="skueditar"
+                                required
+                            />
                         </div>
+
                         <div class="row">
                             <div class="col-6 mb-3">
-                                <label class="form-label">Talla</label>
-                                <input type="text" class="form-control" id="tallaeditar" required />
+                                <label for="tallaeditar" class="form-label">
+                                    Talla
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="tallaeditar"
+                                    required
+                                />
                             </div>
+
                             <div class="col-6 mb-3">
-                                <label class="form-label">Color</label>
-                                <input type="text" class="form-control" id="coloreditar" required />
+                                <label for="coloreditar" class="form-label">
+                                    Color
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="coloreditar"
+                                    required
+                                />
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-6 mb-3">
-                                <label class="form-label">Cantidad disponible</label>
-                                <input type="number" class="form-control" id="cantidad_disponibleeditar" min="0"
-                                    required />
-                            </div>
-                            <div class="col-6 mb-3">
-                                <label class="form-label">Cantidad reservada</label>
-                                <input type="number" class="form-control" id="cantidad_reservadaeditar" min="0"
-                                    required />
-                            </div>
+
+                        <div class="alert alert-info">
+                            Las cantidades disponibles y reservadas
+                            no se modifican desde este formulario.
+
+                            Para cambiar las existencias utiliza
+                            la opción Ajustar stock.
                         </div>
-                        <div class="mb-3">
-                            <button type="submit" class="btn btn-primary">Actualizar</button>
-                        </div>
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                        >
+                            Guardar cambios
+                        </button>
+
                     </form>
                 </div>
+
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal"
+                    >
+                        Cerrar
+                    </button>
                 </div>
+
             </div>
         </div>
     </div>
 
-    <!-- Modal Eliminar -->
-    <div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+    <div
+        class="modal fade"
+        id="modalAjustarStock"
+        tabindex="-1"
+        aria-hidden="true"
+    >
         <div class="modal-dialog">
             <div class="modal-content">
+
                 <div class="modal-header">
-                    <h5 class="modal-title">Eliminar Registro de Inventario</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title">
+                        Ajustar Existencias
+                    </h5>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Cerrar"
+                    ></button>
                 </div>
+
                 <div class="modal-body">
-                    <form id="formInventarioEliminar">
+                    <form id="formAjustarStock">
+
+                        <input
+                            type="hidden"
+                            id="inventarioIdAjuste"
+                        />
+
                         <div class="mb-3">
-                            <label class="form-label">Id</label>
-                            <input type="text" class="form-control" id="ideliminar" disabled />
+                            <label for="productoAjuste" class="form-label">
+                                Producto
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="productoAjuste"
+                                readonly
+                            />
                         </div>
+
                         <div class="mb-3">
-                            <label class="form-label">Producto</label>
-                            <input type="text" class="form-control" id="productoeliminar" disabled />
+                            <label for="skuAjuste" class="form-label">
+                                SKU
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="skuAjuste"
+                                readonly
+                            />
                         </div>
+
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label
+                                    for="disponiblesActuales"
+                                    class="form-label"
+                                >
+                                    Disponibles
+                                </label>
+
+                                <input
+                                    type="number"
+                                    class="form-control"
+                                    id="disponiblesActuales"
+                                    readonly
+                                />
+                            </div>
+
+                            <div class="col-6 mb-3">
+                                <label
+                                    for="reservadasActuales"
+                                    class="form-label"
+                                >
+                                    Reservadas
+                                </label>
+
+                                <input
+                                    type="number"
+                                    class="form-control"
+                                    id="reservadasActuales"
+                                    readonly
+                                />
+                            </div>
+                        </div>
+
                         <div class="mb-3">
-                            <label class="form-label">SKU</label>
-                            <input type="text" class="form-control" id="skueliminar" disabled />
+                            <label for="cantidadAjuste" class="form-label">
+                                Cantidad a ajustar
+                            </label>
+
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="cantidadAjuste"
+                                step="1"
+                                required
+                            />
+
+                            <div class="form-text">
+                                Ingresa un número positivo para agregar
+                                existencias o negativo para disminuirlas.
+                            </div>
                         </div>
-                        <div class="mb-3">
-                            <button type="submit" class="btn btn-danger">Eliminar</button>
+
+                        <div class="alert alert-warning">
+                            Los ajustes realizados quedarán registrados
+                            en la bitácora de auditoría.
                         </div>
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                        >
+                            Guardar ajuste
+                        </button>
+
                     </form>
                 </div>
+
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal"
+                    >
+                        Cerrar
+                    </button>
                 </div>
+
             </div>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
-        crossorigin="anonymous"></script>
+        crossorigin="anonymous"
+    ></script>
 
     <script src="js/menu.js" defer></script>
     <script type="module" src="js/inventario.js"></script>
-</body>
 
+</body>
 </html>
