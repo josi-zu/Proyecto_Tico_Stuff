@@ -13,13 +13,17 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     let usuario = null;
     try {
-        const respuesta = await fetch('http://localhost:5001/api/sesion/actual', { credentials: 'include' });
-        if (respuesta.ok) usuario = await respuesta.json();
+        const { API } = await import('./confi.js');
+        const respuesta = await fetch(API.Sesion + '/actual', { credentials: 'include' });
+        if (respuesta.ok) {usuario = await respuesta.json();const { iniciarInactividad } = await import('./inactividad.js');iniciarInactividad(API.Sesion);}
     } catch (error) { console.log('No se pudo consultar la sesión'); }
     if (usuario?.rol === 'Administrador') {
         document.body.classList.add('ts-administrador');
         paginas.push({ archivo: 'seguridad.html', texto: 'Seguridad' });
     }
+    if (usuario?.rol === 'Cliente' && usuario.permisos?.includes('gestionar_perfil')) {
+    paginas.push({archivo: 'perfil.html',texto: 'Mi perfil'});
+}
     if (!usuario) paginas.push({ archivo: 'sesion.html', texto: 'Iniciar sesión' });
 
     const actual = location.pathname.split("/").pop() || "index.html";
@@ -52,7 +56,8 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     document.getElementById('cerrarSesion')?.addEventListener('click', async function () {
         try {
-            const respuesta = await fetch('http://localhost:5001/api/sesion/logout', { method: 'POST', credentials: 'include' });
+            const { API } = await import('./confi.js');
+            const respuesta = await fetch(API.Sesion + '/logout', { method: 'POST', credentials: 'include' });
             if (!respuesta.ok) throw new Error('No se pudo cerrar la sesión');
             location.href = 'index.html';
         } catch (error) { alert('No se pudo cerrar la sesión. Intenta de nuevo.'); }

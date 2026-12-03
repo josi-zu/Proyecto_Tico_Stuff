@@ -22,11 +22,15 @@ app.use('/api/sesion', (req, res, next) => { res.set('Cache-Control', 'no-store'
 app.use('/api/seguridad', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 app.get('/', (req, res) => res.json({ mensaje: 'API de Tico Stuff funcionando' }));
 app.use('/api/sesion', require('./routes/sesionRoutes'));
+app.use('/api/perfil', (req, res, next) => {res.set('Cache-Control', 'no-store');next();});
+app.use('/api/perfil', require('./routes/perfilRoutes'));
 app.use('/api/seguridad', require('./routes/seguridadRoutes'));
 app.use('/api/productos', require('./routes/productoRoutes'));
 app.use('/api/categorias', require('./routes/categoriaRoutes'));
 app.use('/api/drops', require('./routes/dropRoutes'));
 app.use('/api/inventario', require('./routes/inventarioRoutes'));
+app.use('/api/direcciones', (req, res, next) => {res.set('Cache-Control', 'no-store');next();});
+app.use('/api/direcciones', require('./routes/direccionRoutes'));
 app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     const datos = { mensaje: 'No se pudo completar la operación' };
