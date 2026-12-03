@@ -464,3 +464,13 @@ body:not(.ts-administrador) #modalEliminar { display: none !important; }
     border-radius: 0.25rem;
     border: 1px solid var(--ts-borde);
 }
+
+/* Compra, pedidos y soporte conservan la paleta del sitio. */
+.ts-instrucciones { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ts-mensaje { white-space: pre-wrap; overflow-wrap: anywhere; }
+#listaPedidos, #listaSoporte, #listaNotificaciones { overflow-wrap: anywhere; }
+#formCompra, #formSoporte, #formMetodo { max-width: 56rem; }
+
+.ts-navbar .navbar-nav { flex-wrap: wrap; justify-content: flex-end; row-gap: .35rem; }
+.ts-navbar .navbar-collapse { min-width: 0; }
+.ts-navbar .navbar-brand { flex-shrink: 0; }

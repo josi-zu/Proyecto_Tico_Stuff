@@ -31,6 +31,13 @@ app.use('/api/drops', require('./routes/dropRoutes'));
 app.use('/api/inventario', require('./routes/inventarioRoutes'));
 app.use('/api/direcciones', (req, res, next) => {res.set('Cache-Control', 'no-store');next();});
 app.use('/api/direcciones', require('./routes/direccionRoutes'));
+for (const ruta of ['pedidos', 'soporte', 'notificaciones', 'metodos-pago']) {
+    app.use('/api/' + ruta, (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+}
+app.use('/api/metodos-pago', require('./routes/metodoPagoRoutes'));
+app.use('/api/pedidos', require('./routes/pedidoRoutes'));
+app.use('/api/soporte', require('./routes/soporteRoutes'));
+app.use('/api/notificaciones', require('./routes/notificacionRoutes'));
 app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     const datos = { mensaje: 'No se pudo completar la operación' };
@@ -40,6 +47,8 @@ app.use((error, req, res, next) => {
         estado = 400; datos.mensaje = 'Los datos enviados no son válidos';
     } else if (error.operacion_aplicada) {
         datos.mensaje = error.message; datos.operacion_aplicada = true;
+    } else if (error.expuesto) {
+        datos.mensaje = error.message;
     } else if (estado === 400 || error.message.startsWith('Campo no permitido') || error.message === 'Datos inválidos') {
         estado = 400; datos.mensaje = error.message;
     } else { console.error(error.message); }

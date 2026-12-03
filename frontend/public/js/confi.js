@@ -14,6 +14,10 @@ export const API = {
     Sesion: `${BASE}/api/sesion`,
     Seguridad: `${BASE}/api/seguridad`,
     Direcciones: `${BASE}/api/direcciones`,
+    MetodosPago: `${BASE}/api/metodos-pago`,
+    Pedidos: `${BASE}/api/pedidos`,
+    Soporte: `${BASE}/api/soporte`,
+    Notificaciones: `${BASE}/api/notificaciones`,
 }
 
 // Los AJAX usan la cookie de sesión sin guardar contraseñas o roles.

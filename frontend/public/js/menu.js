@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         { archivo: "categorias.html", texto: "Categorías" },
         { archivo: "inventario.html", texto: "Inventario" }
     ];
+    paginas.push({ archivo: 'soporte.html', texto: 'Contacto' });
 
     let usuario = null;
     try {
@@ -20,11 +21,16 @@ document.addEventListener("DOMContentLoaded", async function () {
     if (usuario?.rol === 'Administrador') {
         document.body.classList.add('ts-administrador');
         paginas.push({ archivo: 'seguridad.html', texto: 'Seguridad' });
+        paginas.push({ archivo: 'pedidos.html', texto: 'Pedidos' },
+            { archivo: 'metodos-pago.html', texto: 'Formas de pago' },
+            { archivo: 'gestion-soporte.html', texto: 'Soporte' });
     }
     if (usuario?.rol === 'Cliente' && usuario.permisos?.includes('gestionar_perfil')) {
     paginas.push({archivo: 'perfil.html',texto: 'Mi perfil'});
 }
     if (!usuario) paginas.push({ archivo: 'sesion.html', texto: 'Iniciar sesión' });
+    if (usuario?.rol === 'Cliente') paginas.push({ archivo: 'compra.html', texto: 'Mi compra' }, { archivo: 'pedidos.html', texto: 'Mis pedidos' });
+    if (usuario) paginas.push({ archivo: 'notificaciones.html', texto: 'Notificaciones' });
 
     const actual = location.pathname.split("/").pop() || "index.html";
 
