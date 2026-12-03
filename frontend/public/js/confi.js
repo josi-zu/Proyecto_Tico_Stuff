@@ -14,7 +14,7 @@ export const API = {
     Sesion: `${BASE}/api/sesion`,
     Seguridad: `${BASE}/api/seguridad`,
     Direcciones: `${BASE}/api/direcciones`,
-}
+};
 
 $.ajaxPrefilter(function (opciones) {
     if (opciones.url.startsWith(BASE + '/')) {
