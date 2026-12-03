@@ -49,5 +49,6 @@ async function autenticar(req, res, next) {
         next();
     } catch (error) { next(error); }
 }
-
-module.exports = { autenticar, crearSesion, cerrarSesion };
+function invalidarSesionesUsuario(usuarioId) {for (const [claveSesion, sesion] of sesiones) {
+    if (String(sesion.usuarioId) === String(usuarioId)) {sesiones.delete(claveSesion); }}}
+module.exports = {autenticar,crearSesion,cerrarSesion,invalidarSesionesUsuario};
