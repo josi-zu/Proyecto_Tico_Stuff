@@ -277,3 +277,215 @@ no usan `TicoStuff_BD`. Comprueban las consultas públicas, los rechazos 401/403
 los cuatro CRUD auditados, valores anteriores y nuevos, IP, índices únicos y
 búsqueda de texto, revocación de permisos, expiración, cierre de sesión y el
 aviso explícito cuando falla la auditoría. No hay que instalar otro framework.
+
+
+## Integrante 5 — Pedidos, pagos, soporte y notificaciones
+
+Se agregan los modelos `Pedido`, `MetodoPago`, `ContactoSoporte` e
+`HistorialNotificacion`, respetando las colecciones y los campos existentes.
+Los datos de ejemplo anteriores se conservan. El frontend usa las mismas
+tecnologías, paleta y configuración local/túnel del resto del proyecto.
+No se agregaron paquetes: se instaló el `nodemailer` que ya estaba declarado
+por el módulo de recuperación de contraseña.
+
+### Preparación y ejecución
+
+Desde `backend_api`, después de configurar el `.env`, ejecuta:
+
+```powershell
+npm ci
+npm run configurar-bd
+npm run dev
+```
+
+En otra terminal, desde `frontend`:
+
+```powershell
+npm ci
+npm run dev
+```
+
+`configurar-bd` crea las cuatro colecciones si faltan, agrega los permisos
+administrativos y los índices necesarios sin reiniciar ni vaciar la base.
+La configuración opcional es:
+
+```dotenv
+COSTO_ENVIO=2500
+RESERVA_MINUTOS=30
+```
+
+El costo es un importe en colones con hasta dos decimales. La duración de la
+reserva admite de 1 a 1440 minutos y por defecto es de 30 minutos.
+El vencimiento se revisa al iniciar el API, cada minuto y al consultar o crear
+pedidos. Las reservas vencidas durante un apagado se procesan al volver a iniciar.
+No se usa un índice TTL, porque los pedidos y su historial deben conservarse.
+
+### Pantallas
+
+| Página | Acceso y función |
+|---|---|
+| `catalogo.html` | Detalle de variante con enlace Comprar |
+| `compra.html` | Cliente: productos, cantidades, dirección y forma de pago |
+| `pedidos.html` | Cliente: sus pedidos y comprobantes; Administrador: seguimiento y estados |
+| `metodos-pago.html` | Administrador: agregar, editar o desactivar métodos |
+| `soporte.html` | Formulario público; Cliente autenticado también ve sus solicitudes recientes |
+| `gestion-soporte.html` | Administrador: comentarios y resolución de solicitudes |
+| `notificaciones.html` | Cliente: avisos propios; Administrador: historial general |
+
+Para probar la compra usa una cuenta Cliente y registra antes una dirección en
+`direcciones.html`. El catálogo permite elegir una talla/color y lleva esa variante
+a Mi compra. Desde allí se pueden agregar varias variantes, quitar líneas,
+seleccionar entrega y pago y revisar el total antes de generar el pedido.
+El carrito conserva únicamente identificadores y cantidades en la sesión del navegador.
+
+El pedido se genera como Pendiente y muestra instrucciones de pago y vencimiento.
+El comprobante es una **referencia o número de operación** de hasta 300 caracteres,
+que se puede registrar al comprar o después en Mis pedidos. No se suben archivos
+ni se procesan tarjetas o transferencias reales. Si el método requiere comprobante,
+no se permite confirmar el pedido sin referencia; el Administrador revisa el pago
+manualmente antes de cambiar el estado.
+
+Los métodos se desactivan mediante el formulario de edición. No se borran:
+los pedidos mantienen una copia de las instrucciones, requisito de comprobante
+y dirección de entrega que tenían al comprarse, aunque esos registros cambien.
+
+### Contrato de la API
+
+Los cuerpos de escritura usan JSON. Se conserva la cookie de sesión del proyecto.
+Los listados de pedidos/soporte usan `pagina`, devuelven `datos`, `pagina`, `total`
+y `por_pagina`, y admiten el filtro `estado`. Las consultas privadas usan
+`Cache-Control: no-store`.
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| GET | `/api/metodos-pago` | Público: métodos activos |
+| GET | `/api/metodos-pago/admin` | Administrador con `gestionar_metodos_pago`: todos |
+| POST / PUT | `/api/metodos-pago` / `/api/metodos-pago/:id` | Administrador con `gestionar_metodos_pago` |
+| GET | `/api/pedidos/configuracion` | Cliente con `crear_pedidos` |
+| POST | `/api/pedidos` | Cliente con `crear_pedidos` |
+| GET | `/api/pedidos` / `/api/pedidos/:id` | Cliente con `consultar_pedidos`: propios; Administrador con `gestionar_pedidos`: todos |
+| PATCH | `/api/pedidos/:id/comprobante` | Cliente con `crear_pedidos`: pedido propio pendiente |
+| PATCH | `/api/pedidos/:id/estado` | Administrador con `gestionar_pedidos` |
+| POST | `/api/soporte` | Público: crear solicitud Pendiente |
+| GET | `/api/soporte/mios` | Cliente: sus solicitudes |
+| GET | `/api/soporte` | Administrador con `gestionar_soporte` |
+| PATCH | `/api/soporte/:id/seguimiento` | Administrador con `gestionar_soporte` |
+| GET | `/api/notificaciones` | Cliente con `consultar_pedidos`: propias; Administrador con `consultar_notificaciones`: todas |
+
+Las notificaciones admiten `pagina`, `pedido_id`, `soporte_id` y `tipo` y devuelven
+30 registros por página. Los pedidos y solicitudes devuelven 20 por página.
+Las solicitudes de visitantes no exponen su historial públicamente por correo o
+identificador; su seguimiento privado se consulta desde administración.
+
+Ejemplo de compra (sustituye los identificadores por los de tu cuenta e inventario):
+
+```json
+{
+  "clave_compra": "una-clave-unica-de-al-menos-16-caracteres",
+  "direccion_envio_id": "000000000000000000000801",
+  "metodo_pago_id": "000000000000000000001101",
+  "productos": [
+    { "inventario_id": "000000000000000000000601", "cantidad": 1 }
+  ],
+  "comprobante": "referencia-opcional"
+}
+```
+
+El servidor toma el usuario de la sesión, verifica que la dirección sea propia
+y esté activa, que el método esté activo y que los productos sean visibles.
+Solo recibe identificadores de variante y cantidades: nombres, precios y totales
+se obtienen de MongoDB. Los cálculos usan centavos enteros y se guardan como
+Decimal128. Los importes de las respuestas conservan el formato
+`{ "$numberDecimal": "27500.00" }`, que la interfaz convierte para mostrarlos.
+Se aceptan hasta 20 variantes diferentes y de 1 a 99 unidades enteras por variante.
+
+`clave_compra` identifica un intento. Reintentar el mismo cuerpo con esa clave
+recupera el pedido anterior sin descontar más stock ni duplicar su aviso; usar
+la clave para otra compra devuelve 409. El navegador conserva la clave del
+intento hasta recibir la confirmación. Si se pierde la conexión, consulta
+Mis pedidos antes de generar una compra distinta.
+
+Para actualizar el estado de un pedido:
+
+```json
+{
+  "estado": "confirmado",
+  "estado_esperado": "pendiente",
+  "comentario": "Pago revisado por administración"
+}
+```
+
+### Inventario y estados de pedido
+
+| Operación | Disponible | Reservado |
+|---|---|---|
+| Generar pedido Pendiente | Resta las unidades | Suma las unidades |
+| Confirmar el pago | Sin cambio | Resta las unidades, que pasan a vendidas |
+| Cancelar Pendiente o vencer la reserva | Devuelve las unidades | Resta las unidades |
+| Cancelar Confirmado | Devuelve las unidades vendidas | Sin cambio |
+| Enviar / entregar | Sin cambio | Sin cambio |
+
+Estados permitidos:
+
+- Pendiente → Confirmado, Cancelado o Expirado automáticamente.
+- Confirmado → Enviado o Cancelado.
+- Enviado → Entregado.
+- Entregado, Cancelado y Expirado son finales.
+
+Las operaciones se serializan dentro de una instancia Node y cada movimiento
+usa una actualización condicional de MongoDB para impedir cantidades negativas.
+Si falla una línea, el guardado del pedido o el registro de notificación, se
+intenta revertir los movimientos ya realizados. Si esa compensación también
+falla se informa 503 y se pide revisión administrativa, sin afirmar éxito.
+
+El mantenimiento de inventario no permite modificar manualmente las reservas,
+borrar una variante con pedidos activos ni cambiar su producto, SKU, talla/color.
+Los movimientos actualizan `__v` para que una edición administrativa simultánea
+no sobrescriba los datos con una versión anterior.
+
+Los pedidos antiguos sin `reserva_estado` se tratan como `sin_control`: actualizar
+su estado no reconstruye ni altera inventario histórico. Los pedidos nuevos sí
+usan el flujo completo. No se migraron ni borraron los datos de ejemplo.
+
+**Alcance de consistencia:** este flujo es para el servidor local de una sola
+instancia que usa el proyecto. La compensación permite recuperarse de errores
+normales mientras el proceso está activo, pero no constituye una transacción
+multi-documento ante un cierre abrupto o una pérdida de conectividad ambigua.
+No ejecutes varias instancias del API contra esta base. Una garantía atómica para
+producción requeriría un replica set con transacciones y un mecanismo persistente
+de procesamiento. Se conserva el aviso de fallo de auditoría del Integrante 1.
+
+### Soporte y notificaciones
+
+El formulario público recoge nombre, correo, tipo, asunto y mensaje y fuerza
+`pendiente` aunque se envíe otro estado. Asigna un ObjectId como número de
+solicitud. Una sesión válida asocia el ticket a esa cuenta; nunca se confía en
+un `usuario_id` recibido en el cuerpo. Se limita a 10 envíos por IP en 15 minutos.
+
+El seguimiento administrativo exige comentario y permite Pendiente → En proceso
+→ Resuelta o resolver directamente. Se pueden añadir aclaraciones a una solicitud
+resuelta manteniendo ese estado. Cada comentario conserva fecha y usuario.
+No existe DELETE de pedidos, solicitudes o notificaciones.
+
+Crear un pedido, registrar su comprobante, cambiar su estado, crear soporte o
+agregar seguimiento registra automáticamente un aviso en
+`historial_notificaciones`, con las referencias correspondientes. Los avisos nuevos
+usan `canal: "sistema"` y `estado: "generado"`. Son avisos internos, **no correos
+marcados como enviados**; no se requiere SMTP para este módulo. Los avisos antiguos
+con canal correo se conservan sin cambiar su estado. La creación/edición de pagos
+y las acciones administrativas sobre pedidos/soporte se agregan a la bitácora.
+
+### Pruebas del módulo
+
+```powershell
+cd backend_api
+npm test
+```
+
+El conjunto completo incluye las pruebas anteriores y `test/comercio.test.js`.
+Este último crea una base `TicoStuff_Comercio_Pruebas_` con identificador aleatorio
+y la elimina al terminar, sin usar la base del proyecto. Comprueba permisos,
+propiedad de direcciones/pedidos, precios calculados por el servidor, centavos,
+reintentos y compras concurrentes, reserva, comprobante, confirmación, envío,
+entrega, cancelación, vencimiento, compensación ante fallos, protección del
+inventario, solicitudes públicas, resolución e historial de notificaciones.

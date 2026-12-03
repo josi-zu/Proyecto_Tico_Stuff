@@ -134,6 +134,19 @@ function registrarRutasAdministrativas(router, Modelo, permiso) {
         };
     }
 
+    async function protegerInventario(datos, anterior, sesionMongo) {
+        if (coleccion !== 'inventario' || !anterior) return;
+        const vinculado = anterior.cantidad_reservada > 0 || await require('../models/Pedido').exists({
+            'productos.inventario_id': anterior._id,
+            reserva_estado: { $in: ['reservado', 'vendido'] },
+            estado: { $in: ['pendiente', 'confirmado'] }
+        }).session(sesionMongo);
+        if (vinculado && ['producto_id', 'sku', 'talla', 'color'].some(campo =>
+            datos[campo] !== undefined && String(datos[campo]) !== String(anterior[campo]))) {
+            throw crearError('Esta variante tiene pedidos activos; conserva su identidad y registro', 409);
+        }
+    }
+
     async function ejecutarTransaccion(operacion) {
         const sesionMongo = await mongoose.startSession();
 
@@ -211,6 +224,7 @@ function registrarRutasAdministrativas(router, Modelo, permiso) {
                     }
 
                     await validarRelacionesProducto(datos, sesionMongo);
+                    await protegerInventario(datos, anteriores, sesionMongo);
 
                     const documento = await Modelo.findOneAndUpdate(
                         filtroVersion(anteriores),

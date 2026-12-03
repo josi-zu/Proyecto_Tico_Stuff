@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es" data-bs-theme="dark">
+
+<head>
+    <title>Tico Stuff · Formas de pago</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+    <link rel="stylesheet" href="css/bootstrap-paleta-extendida.css" />
+    <link rel="stylesheet" href="css/estilos.css" />
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div id="mimenupersonal"></div>
+        </header>
+        <main class="py-4">
+<h1>Formas de pago</h1><p>Crea o edita las instrucciones que verá el cliente. Desactiva una forma de pago para dejar de ofrecerla conservando los pedidos anteriores.</p><p id="mensajeMetodos" role="status" class="ts-mensaje"></p><div id="contenidoMetodos" hidden><form id="formMetodo" class="card card-body mb-4"><fieldset id="camposMetodo"><h2 id="tituloMetodo" class="h5">Agregar forma de pago</h2><label class="form-label" for="nombreMetodo">Nombre</label><input class="form-control mb-3" id="nombreMetodo" type="text" required maxlength="100"><label class="form-label" for="tipoMetodo">Tipo (por ejemplo, transferencia o efectivo)</label><input class="form-control mb-3" id="tipoMetodo" type="text" required maxlength="50"><label class="form-label" for="descripcionMetodo">Descripción</label><input class="form-control mb-3" id="descripcionMetodo" type="text" maxlength="500"><label class="form-label" for="instruccionesMetodo">Instrucciones de pago</label><textarea id="instruccionesMetodo" class="form-control mb-3" required maxlength="2000" rows="4"></textarea><div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="requiereMetodo"><label class="form-check-label" for="requiereMetodo">Requiere comprobante</label></div><label class="form-label" for="estadoMetodo">Estado</label><select id="estadoMetodo" class="form-select mb-3"><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select><button class="btn btn-primary" type="submit">Guardar forma de pago</button> <button id="cancelarMetodo" class="btn btn-outline-light" type="button">Limpiar formulario</button></fieldset></form><div class="table-responsive"><table class="table table-dark"><thead><tr><th>Nombre</th><th>Tipo</th><th>Instrucciones</th><th>Comprobante</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="listaMetodos"></tbody></table></div></div>
+        </main>
+
+        <footer class="ts-footer">
+            © 2026 Tico Stuff · Reventa de ropa y accesorios
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+
+    <script src="js/menu.js" defer></script>
+    <script type="module" src="js/metodos-pago.js"></script>
+</body>
+
+</html>

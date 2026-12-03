@@ -9,6 +9,9 @@ const { crearIndices } = require('../config/indices');
 async function configurarBD() {
     await Rol.createCollection();
     await Bitacora.createCollection();
+    for (const modelo of ['Pedido', 'MetodoPago', 'ContactoSoporte', 'HistorialNotificacion']) {
+        await require('../models/' + modelo).createCollection();
+    }
     for (const [nombre, permisos, descripcion] of [
         ['Administrador', permisosAdministrador, 'Gestiona el sistema de Tico Stuff'],
         ['Cliente', permisosCliente, 'Usuario registrado de la tienda']

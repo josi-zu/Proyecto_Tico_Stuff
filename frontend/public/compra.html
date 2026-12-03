@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es" data-bs-theme="dark">
+
+<head>
+    <title>Tico Stuff · Mi compra</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+    <link rel="stylesheet" href="css/bootstrap-paleta-extendida.css" />
+    <link rel="stylesheet" href="css/estilos.css" />
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div id="mimenupersonal"></div>
+        </header>
+        <main class="py-4">
+<h1>Mi compra</h1><p>Selecciona talla y color, revisa la entrega y genera tu pedido. Las unidades se reservan durante <strong id="duracionReserva">30 minutos</strong> mientras se revisa el pago.</p>
+<p id="mensajeCompra" role="status" class="ts-mensaje">Comprobando acceso...</p><div id="contenidoCompra" hidden>
+<form id="agregarCompra" class="card card-body mb-4"><fieldset><h2 class="h5">Agregar productos</h2><label class="form-label" for="varianteCompra">Producto, talla y color</label><select id="varianteCompra" class="form-select mb-3" required><option value="">Selecciona una variante</option></select><label class="form-label" for="cantidadCompra">Cantidad</label><input class="form-control mb-3" id="cantidadCompra" type="number" min="1" max="99" value="1" required><button class="btn btn-outline-light" type="submit">Agregar a mi compra</button> <a href="catalogo.html" class="btn btn-link">Ver catálogo</a></fieldset></form>
+<div class="table-responsive"><table class="table table-dark align-middle"><thead><tr><th>Producto</th><th>Variante</th><th>Cantidad</th><th>Importe</th><th>Acción</th></tr></thead><tbody id="lineasCompra"></tbody></table></div>
+<p>Subtotal: <strong id="subtotalCompra"></strong> · Envío: <strong id="envioCompra"></strong></p><p class="h4">Total: <span id="totalCompra"></span></p>
+<form id="formCompra" class="card card-body mt-4"><fieldset><h2 class="h5">Entrega y pago</h2><label class="form-label" for="direccionCompra">Dirección de entrega</label><select id="direccionCompra" class="form-select mb-2" required><option value="">Selecciona una dirección</option></select><a class="d-inline-block mb-3" href="direcciones.html">Agregar o editar mis direcciones</a>
+<label class="form-label d-block" for="metodoCompra">Forma de pago</label><select id="metodoCompra" class="form-select mb-3" required><option value="">Selecciona una forma de pago</option></select><p id="instruccionesPago" class="ts-instrucciones"></p><p id="requisitoPago"></p><label class="form-label" for="comprobanteCompra">Referencia o número del comprobante (opcional al crear)</label><input class="form-control mb-3" id="comprobanteCompra" type="text" maxlength="300"><p class="small text-secondary">La tienda revisará el pago. Puedes registrar la referencia en Mis pedidos antes del vencimiento de la reserva.</p><button id="confirmarCompra" class="btn btn-primary" type="submit" disabled>Reservar y generar pedido</button></fieldset></form></div>
+        </main>
+
+        <footer class="ts-footer">
+            © 2026 Tico Stuff · Reventa de ropa y accesorios
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+
+    <script src="js/menu.js" defer></script>
+    <script type="module" src="js/compra.js"></script>
+</body>
+
+</html>

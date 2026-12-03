@@ -262,6 +262,7 @@ function construirTablaVariantes(idProducto) {
                     ? `<span class="badge bg-light text-dark">${v.cantidad_disponible} disp.</span>`
                     : `<span class="badge-estado badge-publicado">Agotado</span>`}
             </td>
+            <td>${v.cantidad_disponible > 0 ? `<a class="btn btn-sm btn-primary" href="compra.html?variante=${encodeURIComponent(v._id)}">Comprar</a>` : ''}</td>
         </tr>
     `).join("");
 
@@ -269,7 +270,7 @@ function construirTablaVariantes(idProducto) {
         <div class="table-responsive">
             <table class="table table-sm align-middle mb-0">
                 <thead>
-                    <tr><th>SKU</th><th>Talla</th><th>Color</th><th>Stock</th></tr>
+                    <tr><th>SKU</th><th>Talla</th><th>Color</th><th>Stock</th><th>Compra</th></tr>
                 </thead>
                 <tbody>${filas}</tbody>
             </table>
