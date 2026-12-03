@@ -1,0 +1,21 @@
+{
+  "name": "proyecto_tico_stuff",
+  "version": "1.0.0",
+  "description": "Sistema web para Tico Stuff, tienda de reventa de ropa y accesorios (Nike, Supreme y Essentials).\r Interfaz con HTML, jQuery y Bootstrap que consume una API RESTful hecha con Node.js, Express y\r Mongoose sobre MongoDB.",
+  "main": "indices.mongodb.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/josi-zu/Proyecto_Tico_Stuff.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/josi-zu/Proyecto_Tico_Stuff/issues"
+  },
+  "homepage": "https://github.com/josi-zu/Proyecto_Tico_Stuff#readme"
+}
